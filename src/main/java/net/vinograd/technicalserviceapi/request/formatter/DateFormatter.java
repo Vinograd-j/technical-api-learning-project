@@ -1,0 +1,29 @@
+package net.vinograd.technicalserviceapi.request.formatter;
+
+import net.vinograd.technicalserviceapi.request.dto.filter.DateRange;
+import org.springframework.format.Formatter;
+import org.springframework.stereotype.Component;
+
+import java.text.ParseException;
+import java.time.LocalDate;
+import java.util.Locale;
+
+@Component
+public class DateFormatter implements Formatter<DateRange> {
+
+    @Override
+    public DateRange parse(String text, Locale locale) throws ParseException {
+        String[] split = text.trim().split("-");
+
+        if (split.length != 2)
+            throw new ParseException(text, 0);
+
+        return new DateRange(LocalDate.parse(split[0]), LocalDate.parse(split[1]));
+    }
+
+    @Override
+    public String print(DateRange object, Locale locale) {
+        return object.toString();
+    }
+
+}

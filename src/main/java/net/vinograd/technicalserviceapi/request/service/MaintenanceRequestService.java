@@ -1,10 +1,9 @@
 package net.vinograd.technicalserviceapi.request.service;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import net.vinograd.technicalserviceapi.equipment.Equipment;
-import net.vinograd.technicalserviceapi.equipment.EquipmentService;
+import net.vinograd.technicalserviceapi.equipment.model.Equipment;
+import net.vinograd.technicalserviceapi.equipment.service.EquipmentService;
 import net.vinograd.technicalserviceapi.exception.EntityNotFoundException;
 import net.vinograd.technicalserviceapi.exception.IllegalStateTransitionException;
 import net.vinograd.technicalserviceapi.request.dto.filter.MaintenanceRequestFilter;
@@ -57,7 +56,7 @@ public class MaintenanceRequestService {
     }
 
     @Transactional
-    public Page<@NonNull MaintenanceRequestResponse> findAllByFilter(@Valid MaintenanceRequestFilter filter, Pageable pageable) {
+    public Page<@NonNull MaintenanceRequestResponse> findAllByFilter(MaintenanceRequestFilter filter, Pageable pageable) {
         PredicateSpecification<@NonNull MaintenanceRequest> specification = PredicateSpecification.allOf(
                 MaintenanceSpecification.hasStatus(filter.getStatus()),
                 MaintenanceSpecification.maxPrice(filter.getMaxCost()),

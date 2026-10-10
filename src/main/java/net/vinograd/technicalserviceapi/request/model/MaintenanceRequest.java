@@ -4,8 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-import net.vinograd.technicalserviceapi.equipment.Equipment;
+import net.vinograd.technicalserviceapi.equipment.model.Equipment;
 
 import java.math.BigDecimal;
 import java.time.Instant;

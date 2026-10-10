@@ -6,10 +6,15 @@ import net.vinograd.technicalserviceapi.request.api.controller.MaintenanceReques
 import org.jspecify.annotations.NullMarked;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @ControllerAdvice(assignableTypes = { MaintenanceRequestController.class })
 @NullMarked
@@ -17,24 +22,46 @@ public class WebApiExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     ResponseEntity<Error> handleNoSuchElementException(EntityNotFoundException ex) {
-        return new ResponseEntity<>(new Error(ex.getMessage(), new Timestamp(System.currentTimeMillis())), HttpStatus.NOT_FOUND);
+        Error error = new Error(
+                "requested entity not found: " +
+                        ex.getClazz().getSimpleName() + " " +
+                        ex.getId(),
+                Instant.now(),
+                Map.of()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IllegalStateTransitionException.class)
     ResponseEntity<Error> handleIllegalStateTransitionException(IllegalStateTransitionException ex) {
-        return new ResponseEntity<>(new Error(ex.getMessage(), new Timestamp(System.currentTimeMillis())), HttpStatus.BAD_REQUEST);
+        Error error = new Error(
+                "State transition couldn't be found",
+                Instant.now(),
+                Map.of(ex.getMessage(), ex.getSecondState())
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-    private static class Error {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<Error> handleValidationException(MethodArgumentNotValidException ex) {
+        Error error = new Error(
+                "State transition couldn't be found",
+                Instant.now(),
+                ex.getFieldErrors().stream()
+                        .collect(Collectors.toMap
+                                (
+                                    FieldError::getField,
+                                        err -> Objects.requireNonNullElse(
+                                                err.getDefaultMessage(),
+                                                "Invalid value"),
+                                    (a, b) -> a
+                                )
+                        )
+        );
 
-        String message;
-
-        Timestamp timestamp;
-
-        public Error(String message, Timestamp timestamp) {
-            this.message = message;
-            this.timestamp = timestamp;
-        }
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
 }

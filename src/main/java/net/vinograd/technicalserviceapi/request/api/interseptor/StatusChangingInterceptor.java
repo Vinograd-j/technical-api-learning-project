@@ -14,8 +14,14 @@ public class StatusChangingInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        String header = request.getHeader("X-Technician-Id");
+        if (header == null) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return false;
+        }
+
         try {
-            UUID uuid = UUID.fromString(request.getHeader("X-Technician-Id"));
+            UUID uuid = UUID.fromString(header);
 
             request.setAttribute("technicianId", uuid);
             return true;

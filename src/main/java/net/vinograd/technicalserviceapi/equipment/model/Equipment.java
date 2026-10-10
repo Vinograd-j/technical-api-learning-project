@@ -1,4 +1,4 @@
-package net.vinograd.technicalserviceapi.equipment;
+package net.vinograd.technicalserviceapi.equipment.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

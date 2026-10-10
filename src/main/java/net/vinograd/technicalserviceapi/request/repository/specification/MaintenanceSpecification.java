@@ -6,6 +6,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 
 import java.math.BigDecimal;
+import java.time.ZoneOffset;
 
 public class MaintenanceSpecification {
 
@@ -36,8 +37,10 @@ public class MaintenanceSpecification {
 
         return (from, cb) ->
                 (cb.and(
-                        cb.greaterThanOrEqualTo(from.get("createdAt"), range.from()),
-                        cb.equal(from.get("estimatedCost"), range.to()))
+                        cb.greaterThanOrEqualTo(from.get("createdAt"),
+                                range.from().atStartOfDay(ZoneOffset.UTC).toInstant()),
+                        cb.lessThanOrEqualTo(from.get("createdAt"),
+                                range.to().atStartOfDay(ZoneOffset.UTC).toInstant()))
                 );
     }
 

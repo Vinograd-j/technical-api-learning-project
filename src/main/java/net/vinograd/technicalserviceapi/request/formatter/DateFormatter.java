@@ -13,7 +13,7 @@ public class DateFormatter implements Formatter<DateRange> {
 
     @Override
     public DateRange parse(String text, Locale locale) throws ParseException {
-        String[] split = text.trim().split("-");
+        String[] split = text.trim().split("(?<=\\d{4})-(?=\\d{2}-\\d{2}-\\d{4})");
 
         if (split.length != 2)
             throw new ParseException(text, 0);

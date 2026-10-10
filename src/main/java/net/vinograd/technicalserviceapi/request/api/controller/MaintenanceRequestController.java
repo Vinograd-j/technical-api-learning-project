@@ -36,7 +36,8 @@ public class MaintenanceRequestController {
     }
 
     @GetMapping
-    Page<@NonNull MaintenanceRequestResponse> findAllByFilter(@ModelAttribute("request-filter") MaintenanceRequestFilter filter, @RequestParam Pageable pageable) {
+    @ResponseStatus(HttpStatus.OK)
+    Page<@NonNull MaintenanceRequestResponse> findAllByFilter(@ModelAttribute("request-filter") @Valid MaintenanceRequestFilter filter, Pageable pageable) {
         return this.service.findAllByFilter(filter, pageable);
     }
 

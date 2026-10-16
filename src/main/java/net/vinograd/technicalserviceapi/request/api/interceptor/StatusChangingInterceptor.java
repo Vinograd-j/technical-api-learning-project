@@ -1,4 +1,4 @@
-package net.vinograd.technicalserviceapi.request.api.interseptor;
+package net.vinograd.technicalserviceapi.request.api.interceptor;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,5 +1,6 @@
 package net.vinograd.technicalserviceapi.request.api.exception;
 
+import jakarta.persistence.OptimisticLockException;
 import net.vinograd.technicalserviceapi.exception.EntityNotFoundException;
 import net.vinograd.technicalserviceapi.exception.IllegalStateTransitionException;
 import net.vinograd.technicalserviceapi.request.api.controller.MaintenanceRequestController;
@@ -51,17 +52,28 @@ public class WebApiExceptionHandler {
                 Instant.now(),
                 ex.getFieldErrors().stream()
                         .collect(Collectors.toMap
-                                (
-                                    FieldError::getField,
-                                        err -> Objects.requireNonNullElse(
-                                                err.getDefaultMessage(),
-                                                "Invalid value"),
-                                    (a, b) -> a
+                                    (
+                                        FieldError::getField,
+                                            err -> Objects.requireNonNullElse(
+                                                    err.getDefaultMessage(),
+                                                    "Invalid value"),
+                                        (a, b) -> a
+                                    )
                                 )
-                        )
         );
 
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(OptimisticLockException.class)
+    ResponseEntity<Error> handleOptimisticLockException() {
+        Error error = new Error(
+                "Optimistic lock! Conflict",
+                Instant.now(),
+                Map.of()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
 }

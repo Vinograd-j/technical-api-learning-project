@@ -5,19 +5,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class Graph<T> {
+public class UndirectedGraph<T> {
 
     private final Map<T, List<T>> map;
 
-    public Graph(Map<T, List<T>> map) {
+    public UndirectedGraph(Map<T, List<T>> map) {
         this.map = Map.copyOf(map);
     }
 
-    public Graph() {
+    public UndirectedGraph() {
         this.map = new HashMap<>();
     }
 
-    public void addVertex(T vertex) {
+    private void addVertex(T vertex) {
         map.putIfAbsent(vertex, new ArrayList<>());
     }
 
@@ -26,7 +26,6 @@ public class Graph<T> {
         addVertex(neighbor);
 
         map.get(vertex).add(neighbor);
-        map.get(neighbor).add(vertex);
     }
 
     public List<T> getNeighbors(T vertex) {

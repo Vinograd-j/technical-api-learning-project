@@ -1,7 +1,7 @@
 package net.vinograd.technicalserviceapi.request.api;
 
 import lombok.RequiredArgsConstructor;
-import net.vinograd.technicalserviceapi.request.api.interseptor.StatusChangingInterceptor;
+import net.vinograd.technicalserviceapi.request.api.interceptor.StatusChangingInterceptor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;

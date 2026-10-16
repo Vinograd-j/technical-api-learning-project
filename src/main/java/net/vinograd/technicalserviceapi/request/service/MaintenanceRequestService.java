@@ -14,7 +14,7 @@ import net.vinograd.technicalserviceapi.request.repository.MaintenanceRequestJpa
 import net.vinograd.technicalserviceapi.request.dto.general.CreateRequestDTO;
 import net.vinograd.technicalserviceapi.request.dto.general.MaintenanceRequestResponse;
 import net.vinograd.technicalserviceapi.request.repository.specification.MaintenanceSpecification;
-import net.vinograd.technicalserviceapi.util.Graph;
+import net.vinograd.technicalserviceapi.util.UndirectedGraph;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,7 +33,7 @@ public class MaintenanceRequestService {
 
     private final EquipmentService equipmentService;
 
-    private final Graph<MaintenanceRequest.Status> allowedTransitions = new Graph<>(
+    private final UndirectedGraph<MaintenanceRequest.Status> allowedTransitions = new UndirectedGraph<>(
             Map.of(
                     MaintenanceRequest.Status.OPEN, List.of(MaintenanceRequest.Status.APPROVED, MaintenanceRequest.Status.REJECTED),
                     MaintenanceRequest.Status.APPROVED, List.of(MaintenanceRequest.Status.IN_PROCESS, MaintenanceRequest.Status.REJECTED),

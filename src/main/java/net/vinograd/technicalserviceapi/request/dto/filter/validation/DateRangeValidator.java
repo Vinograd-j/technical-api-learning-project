@@ -4,7 +4,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import net.vinograd.technicalserviceapi.request.dto.filter.DateRange;
 
-public class DataRangeValidator implements ConstraintValidator<ValidDataRange, DateRange> {
+public class DateRangeValidator implements ConstraintValidator<ValidDataRange, DateRange> {
 
     @Override
     public void initialize(ValidDataRange constraintAnnotation) {

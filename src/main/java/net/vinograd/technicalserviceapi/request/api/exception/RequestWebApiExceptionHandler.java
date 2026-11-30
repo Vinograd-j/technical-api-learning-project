@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @ControllerAdvice(assignableTypes = { MaintenanceRequestController.class })
 @NullMarked
-public class WebApiExceptionHandler {
+public class RequestWebApiExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     ResponseEntity<Error> handleNoSuchElementException(EntityNotFoundException ex) {
@@ -48,7 +48,7 @@ public class WebApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<Error> handleValidationException(MethodArgumentNotValidException ex) {
         Error error = new Error(
-                "State transition couldn't be found",
+                "Validation failed: ",
                 Instant.now(),
                 ex.getFieldErrors().stream()
                         .collect(Collectors.toMap

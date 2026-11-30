@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/maintenance-requests")
+@RequestMapping("/management/maintenance-requests")
 @RequiredArgsConstructor
 public class MaintenanceRequestController {
 
@@ -31,13 +31,13 @@ public class MaintenanceRequestController {
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    MaintenanceRequestResponse finById(@PathVariable MaintenanceRequestId id) {
+    MaintenanceRequestResponse findById(@PathVariable MaintenanceRequestId id) {
         return this.service.findById(id);
     }
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    Page<@NonNull MaintenanceRequestResponse> findAllByFilter(@ModelAttribute("request-filter") @Valid MaintenanceRequestFilter filter, Pageable pageable) {
+    Page<@NonNull MaintenanceRequestResponse> findAllByFilter(@ModelAttribute @Valid MaintenanceRequestFilter filter, Pageable pageable) {
         return this.service.findAllByFilter(filter, pageable);
     }
 

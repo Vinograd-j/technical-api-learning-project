@@ -40,7 +40,7 @@ public class MaintenanceSpecification {
                         cb.greaterThanOrEqualTo(from.get("createdAt"),
                                 range.from().atStartOfDay(ZoneOffset.UTC).toInstant()),
                         cb.lessThanOrEqualTo(from.get("createdAt"),
-                                range.to().atStartOfDay(ZoneOffset.UTC).toInstant()))
+                                range.to().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()))
                 );
     }
 

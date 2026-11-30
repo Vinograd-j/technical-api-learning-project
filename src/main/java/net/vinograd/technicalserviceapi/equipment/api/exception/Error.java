@@ -1,4 +1,4 @@
-package net.vinograd.technicalserviceapi.equipment.api.controller.exception;
+package net.vinograd.technicalserviceapi.equipment.api.exception;
 
 import java.time.Instant;
 public record Error(

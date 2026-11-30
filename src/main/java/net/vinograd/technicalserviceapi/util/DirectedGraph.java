@@ -5,15 +5,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class UndirectedGraph<T> {
+public class DirectedGraph<T> {
 
     private final Map<T, List<T>> map;
 
-    public UndirectedGraph(Map<T, List<T>> map) {
+    public DirectedGraph(Map<T, List<T>> map) {
         this.map = Map.copyOf(map);
     }
 
-    public UndirectedGraph() {
+    public DirectedGraph() {
         this.map = new HashMap<>();
     }
 

@@ -6,10 +6,14 @@ import org.springframework.stereotype.Component;
 
 import java.text.ParseException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 @Component
 public class DateFormatter implements Formatter<DateRange> {
+
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     @Override
     public DateRange parse(String text, Locale locale) throws ParseException {
@@ -18,7 +22,7 @@ public class DateFormatter implements Formatter<DateRange> {
         if (split.length != 2)
             throw new ParseException(text, 0);
 
-        return new DateRange(LocalDate.parse(split[0]), LocalDate.parse(split[1]));
+        return new DateRange(LocalDate.parse(split[0], DATE_FORMATTER), LocalDate.parse(split[1], DATE_FORMATTER));
     }
 
     @Override

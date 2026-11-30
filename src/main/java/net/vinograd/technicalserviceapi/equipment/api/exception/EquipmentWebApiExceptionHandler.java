@@ -1,4 +1,4 @@
-package net.vinograd.technicalserviceapi.equipment.api.controller.exception;
+package net.vinograd.technicalserviceapi.equipment.api.exception;
 
 import net.vinograd.technicalserviceapi.equipment.api.controller.EquipmentController;
 import net.vinograd.technicalserviceapi.exception.EntityNotFoundException;
@@ -12,7 +12,7 @@ import java.time.Instant;
 
 @ControllerAdvice(assignableTypes = EquipmentController.class)
 @NullMarked
-public class WebApiExceptionHandler {
+public class EquipmentWebApiExceptionHandler {
 
     @ExceptionHandler(EntityNotFoundException.class)
     ResponseEntity<Error> handleException(EntityNotFoundException ex) {

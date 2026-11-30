@@ -14,7 +14,7 @@ import net.vinograd.technicalserviceapi.request.repository.MaintenanceRequestJpa
 import net.vinograd.technicalserviceapi.request.dto.general.CreateRequestDTO;
 import net.vinograd.technicalserviceapi.request.dto.general.MaintenanceRequestResponse;
 import net.vinograd.technicalserviceapi.request.repository.specification.MaintenanceSpecification;
-import net.vinograd.technicalserviceapi.util.UndirectedGraph;
+import net.vinograd.technicalserviceapi.util.DirectedGraph;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,7 +33,7 @@ public class MaintenanceRequestService {
 
     private final EquipmentService equipmentService;
 
-    private final UndirectedGraph<MaintenanceRequest.Status> allowedTransitions = new UndirectedGraph<>(
+    private final DirectedGraph<MaintenanceRequest.Status> allowedTransitions = new DirectedGraph<>(
             Map.of(
                     MaintenanceRequest.Status.OPEN, List.of(MaintenanceRequest.Status.APPROVED, MaintenanceRequest.Status.REJECTED),
                     MaintenanceRequest.Status.APPROVED, List.of(MaintenanceRequest.Status.IN_PROCESS, MaintenanceRequest.Status.REJECTED),
@@ -51,7 +51,9 @@ public class MaintenanceRequestService {
 
     @Transactional
     public MaintenanceRequestResponse findById(MaintenanceRequestId requestId) {
-        MaintenanceRequest request = repository.findById(requestId.id()).orElseThrow(() -> new EntityNotFoundException(MaintenanceRequest.class,  requestId));
+        MaintenanceRequest request = repository.findById(requestId.id()).orElseThrow(() -> 
+                new EntityNotFoundException(MaintenanceRequest.class,  requestId));
+        
         return ModelDTOMapper.mapToResponceDTO(request);
     }
 

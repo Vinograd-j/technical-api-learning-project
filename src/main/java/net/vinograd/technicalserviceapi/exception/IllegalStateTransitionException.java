@@ -7,7 +7,7 @@ public class IllegalStateTransitionException extends RuntimeException {
 
     private final String firstState;
 
-    String secondState;
+    private final String secondState;
 
     public IllegalStateTransitionException(String firstState, String secondState) {
         super("Invalid transition requested: " + firstState + " -> " + secondState);

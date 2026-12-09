@@ -26,7 +26,7 @@ public class TotpService {
         return Base32.builder().get().encodeToString(secret);
     }
 
-    public String generateCode(String secret, Instant time) throws NoSuchAlgorithmException, InvalidKeyException {
+    private String generateCode(String secret, Instant time) throws NoSuchAlgorithmException, InvalidKeyException {
         Mac mac = Mac.getInstance("HmacSHA1");
 
         byte[] decodedSecret = Base32.builder().get().decode(secret);

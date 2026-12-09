@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import net.vinograd.technicalserviceapi.exception.EntityNotFoundException;
 import net.vinograd.technicalserviceapi.exception.TotpManagementDenied;
 import net.vinograd.technicalserviceapi.exception.TotpRuinedException;
+import net.vinograd.technicalserviceapi.totp.encryption.algorithm.AesGcmTotpSecretEncryptor;
+import net.vinograd.technicalserviceapi.totp.encryption.model.EncryptedSecret;
+import net.vinograd.technicalserviceapi.totp.model.StoredEncryptedSecret;
 import net.vinograd.technicalserviceapi.totp.model.TotpCredential;
 import net.vinograd.technicalserviceapi.totp.repository.TotpRepository;
 import org.springframework.stereotype.Service;
@@ -23,12 +26,16 @@ public class TotpCredentialService {
 
     private final TotpService totpService;
 
+    private final AesGcmTotpSecretEncryptor encryptor;
+
     @Transactional
     public boolean verify(UUID userId, String code) {
         TotpCredential credential = this.repository.findById(userId).orElseThrow(() -> new EntityNotFoundException(TotpCredential.class, userId));
 
+        String decryptedSecret = encryptor.decrypt(credential.getEncryptedSecret(), userId);
+
         try {
-            OptionalLong verify = this.totpService.verify(credential.getSecret(), code, Instant.now());
+            OptionalLong verify = this.totpService.verify(decryptedSecret, code, Instant.now());
             if (verify.isEmpty())
                 return false;
 
@@ -62,11 +69,15 @@ public class TotpCredentialService {
         if (isEnabled(userId))
             throw new TotpManagementDenied("Totp is already enabled for user: ", userId);
 
-        TotpCredential credential = new TotpCredential(totpService.generateSecret(), userId);
+        String secret = totpService.generateSecret();
+
+        EncryptedSecret encryptedSecret = encryptor.encrypt(secret, userId);
+
+        TotpCredential credential = new TotpCredential(new StoredEncryptedSecret(encryptedSecret), userId);
 
         repository.save(credential);
 
-        return totpService.generateOtpAuthUri(credential.getSecret());
+        return totpService.generateOtpAuthUri(secret);
     }
 
     @Transactional(readOnly = true)

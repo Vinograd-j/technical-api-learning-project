@@ -1,4 +1,4 @@
-package net.vinograd.technicalserviceapi.security.totp.dto;
+package net.vinograd.technicalserviceapi.totp.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

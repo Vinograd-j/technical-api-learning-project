@@ -17,7 +17,7 @@ public class JpaUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = this.userService.findByLogin(username).orElseThrow();
-        return new JpaUserDetails(user.getLogin(), user.getPassword(), user.getRole());
+        return new JpaUserDetails(user.getLogin(), user.getPassword(), user.getRole(), user.getId());
     }
 
 }

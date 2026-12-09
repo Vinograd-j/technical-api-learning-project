@@ -1,12 +1,10 @@
-package net.vinograd.technicalserviceapi.security.totp.model;
+package net.vinograd.technicalserviceapi.totp.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import net.vinograd.technicalserviceapi.user.model.User;
 
 import java.util.UUID;
 
@@ -16,23 +14,19 @@ import java.util.UUID;
 public class TotpCredential {
 
     @Id
-    private UUID id;
+    private UUID userId;
 
     private String secret;
 
-    @OneToOne
-    private User user;
+    private Long lastUsedTimeStep;
 
-    private Long lastUsedTimestamp;
-
-    public TotpCredential(String secret, User user) {
-        this.id = UUID.randomUUID();
+    public TotpCredential(String secret, UUID userId) {
         this.secret = secret;
-        this.user = user;
+        this.userId = userId;
     }
 
     public void updateLastUsedTimestamp(Long lastUsedTimestamp) {
-        this.lastUsedTimestamp = lastUsedTimestamp;
+        this.lastUsedTimeStep = lastUsedTimestamp;
     }
 
 }

@@ -49,4 +49,11 @@ public class UserService {
         user.role = role;
     }
 
+    @Transactional
+    public UserDTO findByLogin(String login) {
+        User user = repository.findByLogin(login).orElseThrow();
+
+        return ModelDTOMapper.mapToDTO(user);
+    }
+
 }

@@ -1,9 +1,10 @@
 package net.vinograd.technicalserviceapi.exception;
 
 import lombok.Getter;
+import org.springframework.security.core.AuthenticationException;
 
 @Getter
-public class TotpRuinedException extends RuntimeException {
+public class TotpRuinedException extends AuthenticationException {
 
     private final Reason reason;
 

@@ -20,7 +20,6 @@ public class UserController {
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     CreatedDTO createNew(@RequestBody UserCreationDTO dto) {
-        System.out.println("123");
         return service.createNewUser(
                 dto.getLogin(),
                 dto.getPassword()

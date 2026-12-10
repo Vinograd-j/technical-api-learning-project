@@ -56,4 +56,9 @@ public class UserService {
         return ModelDTOMapper.mapToDTO(user);
     }
 
+    @Transactional(readOnly = true)
+    public boolean existsByLogin(String login) {
+        return repository.existsByLogin(login);
+    }
+
 }

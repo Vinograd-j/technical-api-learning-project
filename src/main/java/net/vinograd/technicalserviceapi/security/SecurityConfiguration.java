@@ -14,13 +14,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.authorization.DefaultAuthorizationManagerFactory;
-import org.springframework.security.authorization.RequiredAuthoritiesAuthorizationManager;
-import org.springframework.security.authorization.RequiredAuthoritiesRepository;
+import org.springframework.security.authorization.*;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authorization.EnableMultiFactorAuthentication;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -51,7 +49,6 @@ public class SecurityConfiguration {
 
     private final TotpCredentialService totpCredentialService;
 
-
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
                                            RequiredAuthoritiesRepository requiredAuthoritiesRepository,
@@ -61,8 +58,10 @@ public class SecurityConfiguration {
                                            PasswordEncoder passwordEncoder)
     {
         var mfa = new DefaultAuthorizationManagerFactory<>();
-        mfa.setAdditionalAuthorization(new RequiredAuthoritiesAuthorizationManager<>(
-                requiredAuthoritiesRepository
+        mfa.setAdditionalAuthorization(
+                AuthorizationManagers.allOf(
+                        AuthenticatedAuthorizationManager.authenticated(),
+                        new RequiredAuthoritiesAuthorizationManager<>(requiredAuthoritiesRepository)
         ));
 
         var totpFilter = new TotpAuthenticationFilter(new ProviderManager(totpAuthenticationProvider), securityContextRepository);
@@ -72,12 +71,12 @@ public class SecurityConfiguration {
 
         return http
                 .authenticationProvider(daoAuthenticationProvider(userDetailsService, passwordEncoder))
-                .csrf(CsrfConfigurer::disable)
+                .csrf(Customizer.withDefaults())
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/**").access(mfa.authenticated())
+                        .requestMatchers("/api/**").permitAll()
                         .requestMatchers("/management/**").access(mfa.hasAuthority("TECHNICIAN"))
                         .requestMatchers("/private").access(mfa.hasAuthority("ADMIN"))
-                        .requestMatchers("/login").permitAll()
+                        .requestMatchers("/login", "/csrf").permitAll()
                         .requestMatchers("/totp/**").access(mfa.authenticated())
                 ).formLogin(form -> form
                         .successHandler((req, res, auth) -> res.setStatus(200))

@@ -1,20 +1,21 @@
 package net.vinograd.technicalserviceapi.security;
 
-import jakarta.servlet.http.HttpSession;
 import net.vinograd.technicalserviceapi.user.dto.CreatedDTO;
 import net.vinograd.technicalserviceapi.user.dto.UserCreationDTO;
-import net.vinograd.technicalserviceapi.user.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,17 +24,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 public class AuthenticationTests {
 
     @Autowired
     MockMvc mockMvc;
 
-    @Autowired
-    UserService userService;
-
     @Test
     void registerAndAuthenticate() throws Exception {
-        String login = "test";
+        String login = "test1";
         String password = "123abc";
 
         UserCreationDTO userCreationDTO = new UserCreationDTO(login, password);
@@ -62,13 +61,15 @@ public class AuthenticationTests {
                 ).andExpect(status().isOk())
                 .andReturn();
 
-        HttpSession session = mvcResult.getRequest().getSession(true);
+        MockHttpSession session = (MockHttpSession) mvcResult.getRequest().getSession(false);
+        assertNotNull(session);
 
         // TRY TO REACH PUBLIC ENDPOINT
         mockMvc.perform(
                 get(
                         "/api/user/{id}", createdDTO.getId()
                 ).with(csrf())
+                        .session(session)
         ).andExpect(status().isOk());
 
         // TRY TO REACH TECHNICIAN ENDPOINT
@@ -76,6 +77,7 @@ public class AuthenticationTests {
                 get(
                         "/management/equipment/{id}", UUID.randomUUID()
                 ).with(csrf())
-        ).andExpect(status().isFound());
+                        .session(session)
+        ).andExpect(status().isForbidden());
     }
 }
